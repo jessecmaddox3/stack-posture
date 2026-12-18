@@ -239,6 +239,10 @@ cards.appendChild(card(DATA.average_score_label, DATA.average_score,
 cards.appendChild(card('Checks on this setup', DATA.total_checks, 'b'));
 cards.appendChild(trendCard(DATA.trend, DATA.trend_note));
 
+// Leave Chart.js defaults intact unless the viewer requests less motion.
+const motionOptions = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  ? { animation: false }
+  : {};
 const axis = { grid: { color: '#3a3632' }, ticks: { color: '#a39c93' } };
 
 // One dataset per baseline, each padded with nulls outside its own run. With
@@ -257,7 +261,7 @@ new Chart(document.getElementById('scoreChart'), {
             borderColor: SEGMENT_COLORS[i % SEGMENT_COLORS.length],
             backgroundColor: 'rgba(107,154,196,.12)',
             fill: oneBaseline, tension: .3, pointRadius: 3, spanGaps: false })) },
-  options: { responsive: true, maintainAspectRatio: false,
+  options: { ...motionOptions, responsive: true, maintainAspectRatio: false,
              scales: { y: { min: 0, max: 100, ...axis }, x: axis },
              plugins: { legend: { display: !oneBaseline,
                                   labels: { color: '#a39c93' } } } }
@@ -284,7 +288,7 @@ new Chart(document.getElementById('cvaChart'), {
           datasets: [{ label: 'CVA (degrees)', data: DATA.cva.map(d => d.cva),
                        borderColor: '#7fb069', backgroundColor: 'rgba(127,176,105,.12)',
                        fill: true, tension: .3, pointRadius: 3, spanGaps: false }] },
-  options: { responsive: true, maintainAspectRatio: false,
+  options: { ...motionOptions, responsive: true, maintainAspectRatio: false,
              scales: { y: { ...axis }, x: axis },
              plugins: { legend: { display: false } } }
 });

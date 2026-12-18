@@ -756,3 +756,15 @@ def test_the_recent_table_shows_the_instruction_not_the_verdict(conn, tmp_path):
     body = html.split("function badgeCell")[1].split("function")[0]
     assert "RATING_WORDS[rating]" in body
     assert "span.textContent = rating;" not in body
+
+
+def test_reduced_motion_reaches_both_charts(conn, tmp_path):
+    _fortnight_across_a_recalibration(conn)
+    html = generate(conn, tmp_path / "motion.html").read_text()
+    motion = _block(html, "const motionOptions =", ";")
+    assert "prefers-reduced-motion: reduce" in motion
+    assert "? { animation: false }" in motion
+    assert ": {}" in motion
+    for chart_id in ("scoreChart", "cvaChart"):
+        chart = _block(html, f"new Chart(document.getElementById('{chart_id}')", "\n});")
+        assert "options: { ...motionOptions," in chart
